@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fourweek, a 13-month calendar</title>
+<meta name="description" content="Help and support for Fourweek, the 13-month calendar app for iPhone and iPad.">
+<link rel="icon" href="/fourweek/icon.png">
+<link rel="stylesheet" href="/fourweek/style.css">
+</head>
+<body>
+<main>
+  <h1>Fourweek</h1>
+  <p class="lead">A calendar with 13 months of exactly 28 days. Every month starts on a Sunday, so every month looks the same. For iPhone and iPad.</p>
+
+  <section class="today" aria-label="Today on the 13-month calendar">
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <p><span class="soft">Today is</span><strong id="date"></strong><span class="soft" id="gregorian"></span></p>
+  </section>
+
+  <h2>Help</h2>
+
+  <h3>Why does the app show a different date?</h3>
+  <p>It uses the International Fixed Calendar. The extra month, Sol, sits between June and July. Your normal date is always shown next to it, and the Convert tab translates any date in both directions.</p>
+
+  <h3>What are Year Day and Leap Day?</h3>
+  <p>13 months of 28 days make 364 days. The last day of the year is Year Day, and leap years add Leap Day after June 28. Neither belongs to a week or a month.</p>
+
+  <h3>My calendar events don't show up</h3>
+  <p>Open the iPhone's Settings app, choose Apps, then Fourweek, and give Calendars full access.</p>
+
+  <h3>I bought Pro but it is locked</h3>
+  <p>Open Settings in Fourweek, tap Unlock Fourweek Pro, then Restore Purchases. Use the Apple Account you bought it with.</p>
+
+  <h3>How do I get a refund?</h3>
+  <p>Apple handles all refunds. Request one at <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.</p>
+
+  <h3>Will my habits move to a new iPhone?</h3>
+  <p>Yes, if you restore the new iPhone from a backup or transfer it directly. Deleting the app also deletes your habits.</p>
+
+  <h2>Contact</h2>
+  <p>Something else, or found a bug? Write to <a href="mailto:mirkelorapps@gmail.com">mirkelorapps@gmail.com</a>.</p>
+</main>
+<footer>
+  <a href="/fourweek/privacy/">Privacy policy</a>
+</footer>
+<script>
+  // Same rules as the app: Leap Day is day 169 of a leap year, Year Day is the last day.
+  const months = ["January", "February", "March", "April", "May", "June", "Sol", "July", "August", "September", "October", "November", "December"];
+  const now = new Date(), year = now.getFullYear();
+  const leap = new Date(year, 1, 29).getMonth() === 1;
+  let day = Math.round((Date.UTC(year, now.getMonth(), now.getDate()) - Date.UTC(year, 0, 0)) / 864e5);
+  let name, done = 28;
+  if (day === (leap ? 366 : 365)) name = "Year Day";
+  else if (leap && day === 169) name = "Leap Day";
+  else {
+    if (leap && day > 169) day -= 1;
+    done = (day - 1) % 28 + 1;
+    name = `${months[Math.floor((day - 1) / 28)]} ${done}`;
+  }
+  const special = name.endsWith(" Day");
+  document.getElementById("date").textContent = name;
+  document.getElementById("gregorian").textContent = now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }) + " on the usual calendar";
+  for (let i = 1; i <= 28; i++) {
+    const dot = document.createElement("i");
+    dot.className = i === done && !special ? "now" : i <= done ? "past" : "";
+    document.getElementById("dots").append(dot);
+  }
+</script>
+</body>
+</html>
